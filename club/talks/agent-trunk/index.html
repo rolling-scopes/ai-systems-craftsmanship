@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Понять агента — руками · AI Systems · RS School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0b;
+  --bg-card: #14141a;
+  --bg-card-hi: #1d1d26;
+  --line: rgba(255,255,255,.08);
+  --line-strong: rgba(255,255,255,.16);
+  --text: #ececf1;
+  --text-dim: #9ca0ab;
+  --text-faint: #6b6f7a;
+  --accent: #c8a45c;
+  --accent-soft: rgba(200,164,92,.12);
+  --user: #6ea8fe;
+  --assistant: #b58cff;
+  --tool: #5ec8a0;
+  --error: #ff7a8a;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+body { overflow-x: hidden; }
+
+.page { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+/* ========== HERO ========== */
+.hero {
+  min-height: 92vh;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  padding: 80px 24px;
+}
+.hero .page { width: 100%; }
+
+.eyebrow {
+  font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--text-faint); margin-bottom: 28px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(44px, 7vw, 84px);
+  font-weight: 600; line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+}
+.hero h1 em { color: var(--accent); font-style: italic; font-weight: 400; }
+.hero .lede {
+  font-size: clamp(18px, 2.2vw, 22px);
+  color: var(--text-dim); max-width: 620px;
+  font-weight: 300; line-height: 1.5;
+}
+.hero .lede strong { color: var(--text); font-weight: 500; }
+
+.scroll-hint {
+  margin-top: 64px; font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: .25em; text-transform: uppercase;
+}
+
+/* ========== METHOD ========== */
+.method {
+  padding: 80px 24px 60px;
+  border-top: 1px solid var(--line);
+}
+.method h2 {
+  font-family: var(--serif);
+  font-size: 14px; font-weight: 400;
+  color: var(--text-faint);
+  letter-spacing: .2em; text-transform: uppercase;
+  margin-bottom: 32px;
+}
+.method-body {
+  font-size: 18px; color: var(--text-dim); line-height: 1.75;
+  max-width: 680px;
+}
+.method-body p + p { margin-top: 18px; }
+.method-body strong { color: var(--text); font-weight: 500; }
+.names {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  max-width: 760px;
+}
+.name-card {
+  border-left: 2px solid var(--accent);
+  padding-left: 18px;
+}
+.name-card .who {
+  font-family: var(--serif);
+  font-size: 18px; color: var(--text);
+  margin-bottom: 6px;
+}
+.name-card .what {
+  font-size: 14px; color: var(--text-dim);
+  line-height: 1.55;
+}
+
+/* ========== SECTION ========== */
+section.idea {
+  padding: 80px 24px;
+  border-top: 1px solid var(--line);
+}
+.section-num {
+  font-family: var(--mono);
+  font-size: 13px; color: var(--accent);
+  letter-spacing: .15em; margin-bottom: 16px;
+}
+section.idea h2 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.5vw, 48px);
+  font-weight: 600; line-height: 1.1;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+section.idea .intro {
+  font-size: 18px; color: var(--text-dim); line-height: 1.65;
+  max-width: 680px; margin-bottom: 48px;
+}
+section.idea .intro strong { color: var(--text); font-weight: 500; }
+
+/* ========== DEMO PANELS ========== */
+.demo {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+.demo-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--bg-card-hi);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.demo-head .title {
+  font-family: var(--mono);
+  letter-spacing: .05em;
+}
+.demo-head .title .badge {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin-right: 10px;
+  letter-spacing: .1em;
+}
+
+.demo-body { padding: 24px; }
+
+/* code block */
+.code {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  background: #0d0d12;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px 20px;
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre;
+}
+.code .k { color: #b58cff; }   /* keyword/key */
+.code .s { color: #a8d490; }   /* string */
+.code .c { color: var(--text-faint); font-style: italic; } /* comment */
+.code .n { color: #f5b07a; }   /* number */
+.code .role-user { color: var(--user); font-weight: 500; }
+.code .role-asst { color: var(--assistant); font-weight: 500; }
+.code .role-tool { color: var(--tool); font-weight: 500; }
+.code .new { background: rgba(200,164,92,.14); padding: 2px 0; border-left: 2px solid var(--accent); margin-left: -22px; padding-left: 20px; display: block; }
+
+.controls {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+button.btn {
+  font-family: var(--sans);
+  font-size: 14px; font-weight: 500;
+  background: var(--bg-card-hi);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+button.btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: #1a1410;
+  border-color: var(--accent);
+}
+button.btn:disabled { opacity: .35; cursor: not-allowed; }
+button.btn.primary { background: var(--accent); color: #1a1410; border-color: var(--accent); }
+button.btn.primary:hover:not(:disabled) { background: #d8b46c; border-color: #d8b46c; }
+
+.step-meter {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: .1em;
+}
+
+.callout {
+  margin-top: 28px;
+  border-left: 3px solid var(--accent);
+  padding: 18px 22px;
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.callout .lbl {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.callout strong { font-weight: 600; }
+
+.annotation {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-style: italic;
+  margin-top: 12px;
+}
+.annotation .who-you { color: var(--accent); font-style: normal; font-weight: 500; }
+.annotation .who-model { color: var(--assistant); font-style: normal; font-weight: 500; }
+
+/* ========== LEAVES ========== */
+.leaves {
+  padding: 80px 24px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(to bottom, transparent, rgba(200,164,92,.03));
+}
+.leaves h2 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.5vw, 48px);
+  font-weight: 600;
+  margin-bottom: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.leaves .intro {
+  font-size: 18px; color: var(--text-dim); line-height: 1.65;
+  max-width: 680px; margin-bottom: 40px;
+}
+.leaves-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.leaf {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px;
+}
+.leaf .leaf-name {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 8px;
+  letter-spacing: .03em;
+}
+.leaf .leaf-eq {
+  color: var(--text-faint);
+  margin: 0 8px;
+}
+.leaf .leaf-def {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+.leaf .leaf-def strong { color: var(--text); font-weight: 500; }
+
+/* ========== FROM SCRATCH ========== */
+.scratch {
+  padding: 80px 24px;
+  border-top: 1px solid var(--line);
+}
+.scratch h2 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.5vw, 48px);
+  font-weight: 600;
+  margin-bottom: 18px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.scratch .intro {
+  font-size: 18px; color: var(--text-dim); line-height: 1.65;
+  max-width: 680px; margin-bottom: 32px;
+}
+.scratch .intro strong { color: var(--text); font-weight: 500; }
+
+/* ========== FOOTER ========== */
+footer {
+  padding: 60px 24px 80px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-faint);
+  text-align: center;
+  line-height: 1.7;
+}
+footer a { color: var(--text-dim); text-decoration: underline; text-underline-offset: 3px; }
+
+/* big stat — for the 1.6/98.4% block */
+.big-stat {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  margin: 36px 0;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+.stat-item {
+  flex: 1;
+  min-width: 240px;
+  padding: 44px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+}
+.stat-item + .stat-item { border-left: 1px solid var(--line); }
+.stat-num {
+  font-family: var(--serif);
+  font-size: clamp(56px, 10vw, 96px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.stat-item.accent .stat-num { color: var(--accent); }
+.stat-label {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  letter-spacing: .04em;
+  line-height: 1.4;
+}
+.stat-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+@media (max-width: 600px) {
+  .stat-item + .stat-item { border-left: none; border-top: 1px solid var(--line); }
+}
+
+/* prompt block — copyable */
+.prompt-block {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  background: #0d0d12;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px 24px;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  position: relative;
+}
+.prompt-block .label {
+  position: absolute; top: -10px; left: 18px;
+  background: var(--bg);
+  padding: 0 10px;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* sources list */
+.sources-list { display: flex; flex-direction: column; gap: 18px; margin-top: 24px; }
+.source {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: baseline;
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.source .src-num {
+  font-family: var(--mono);
+  font-size: 13px; color: var(--accent);
+  letter-spacing: .1em;
+}
+.source .src-body { font-size: 14.5px; color: var(--text-dim); line-height: 1.55; }
+.source .src-body a {
+  color: var(--text); text-decoration: underline;
+  text-underline-offset: 4px; text-decoration-color: var(--accent);
+  font-family: var(--mono); font-size: 13.5px;
+}
+.source .src-body a:hover { color: var(--accent); }
+.source .src-body .src-note { display: block; margin-top: 4px; color: var(--text-faint); font-size: 13.5px; }
+
+.fresh-stamp {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .15em;
+  color: var(--text-faint);
+  background: var(--bg-card-hi);
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  border-radius: 999px;
+  margin-bottom: 28px;
+}
+.fresh-stamp strong { color: var(--accent); font-weight: 500; }
+
+/* utility */
+.muted { color: var(--text-faint); }
+.kbd {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--bg-card-hi);
+  border: 1px solid var(--line-strong);
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--text-dim);
+}
+
+@media (max-width: 600px) {
+  .hero { min-height: auto; padding: 60px 24px; }
+  .code { font-size: 12px; padding: 14px 14px; }
+  .demo-body { padding: 18px; }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="page">
+    <div class="eyebrow">RS · AI Systems · Демо #1</div>
+    <span class="fresh-stamp">Опубликовано <strong>3 мая 2026</strong> · мир AI меняется быстро — проверь актуальность</span>
+    <h1>Понять агента —<br><em>руками.</em></h1>
+    <p class="lede">
+      Андрей Карпатый недавно повторил формулировку, которая, по его словам, «blew my mind»:
+      <strong>«you can outsource your thinking, but you can't outsource your understanding.»</strong>
+      Эта страница — упражнение в понимании. За час она сводит «AI-агента»
+      к двум очень простым механикам Anthropic API. Поиграешь здесь — потом напишешь
+      сам, в 50 строк. После этого MCP, subagents, harness перестают звучать как магия.
+    </p>
+    <div class="scroll-hint">Скролль ↓</div>
+  </div>
+</section>
+
+<section class="method">
+  <div class="page">
+    <div class="method-body">
+      <p>
+        Чтобы понять что-то сложное, надо сначала разобраться в базе.
+      </p>
+      <p>
+        Три голоса, в этом порядке:
+      </p>
+    </div>
+
+    <div class="names">
+      <div class="name-card">
+        <div class="who">Андрей Карпатый</div>
+        <div class="what">
+          <strong>«You can outsource your thinking, but you can't outsource your understanding.»</strong>
+          Из доклада <em>«From Vibe Coding to Agentic Engineering»</em>. Думать за тебя
+          модель умеет. Понимать — нет.
+        </div>
+      </div>
+      <div class="name-card">
+        <div class="who">Илон Маск</div>
+        <div class="what">
+          <strong>Семантическое дерево.</strong> Знание устроено как ствол → ветки → листья.
+          Не пытайся запомнить листья без ствола: их не за что повесить.
+        </div>
+      </div>
+      <div class="name-card">
+        <div class="who">Ричард Фейнман</div>
+        <div class="what">
+          <strong>«What I cannot create, I do not understand.»</strong>
+          Стандарт проверки понимания. Если не можешь воспроизвести с нуля —
+          ты знаешь название, а не вещь.
+        </div>
+      </div>
+    </div>
+
+    <div class="method-body" style="margin-top: 48px;">
+      <p>
+        База у AI-агента — две механики Anthropic API.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ IDEA 1: STATELESS ============ -->
+<section class="idea">
+  <div class="page">
+    <div class="section-num">// IDEA 01</div>
+    <h2>Messages API — это <em style="font-style:italic;color:var(--accent);">stateless</em>-вызов.</h2>
+    <p class="intro">
+      У модели <strong>нет памяти</strong>. Каждый запрос — это голая HTTP-функция: ты шлёшь весь
+      разговор целиком, она возвращает следующую реплику. «История» живёт <strong>в твоём коде</strong>,
+      не на сервере Anthropic. Жми «Следующий ход» — увидишь, как массив <code class="kbd">messages</code> у тебя растёт.
+    </p>
+
+    <div class="demo">
+      <div class="demo-head">
+        <span class="title"><span class="badge">DEMO 1</span>POST /v1/messages</span>
+        <span class="step-meter" id="m1-meter">Ход 1 / 3</span>
+      </div>
+      <div class="demo-body">
+        <div class="code" id="m1-code"></div>
+        <div class="annotation" id="m1-annot"></div>
+        <div class="controls">
+          <button class="btn primary" id="m1-next">Следующий ход →</button>
+          <button class="btn" id="m1-reset">Сбросить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="lbl">Ключевая мысль</span>
+      Сервер Anthropic <strong>забывает тебя</strong> сразу после ответа. Состояние беседы — это
+      просто массив объектов в твоей оперативке. Если перезапустишь скрипт и не сохранил
+      <code class="kbd">messages</code> — модель не вспомнит ничего. Это даёт тебе полный контроль:
+      можно редактировать, обрезать, подменять прошлые реплики. И это же требует от тебя
+      управлять контекстом самому.
+    </div>
+  </div>
+</section>
+
+<!-- ============ IDEA 2: TOOL USE LOOP ============ -->
+<section class="idea">
+  <div class="page">
+    <div class="section-num">// IDEA 02</div>
+    <h2>Tool use — модель <em style="font-style:italic;color:var(--accent);">просит</em>, ты <em style="font-style:italic;color:var(--accent);">делаешь</em>.</h2>
+    <p class="intro">
+      Модель не умеет читать файлы, вызывать API, исполнять код. Она умеет одно: вернуть
+      <strong>структурированный JSON</strong> с просьбой «вызови такой-то tool с такими аргументами».
+      Дальше — <strong>твоя работа</strong>: исполнить этот вызов в своём коде и скормить результат обратно
+      следующим сообщением. И так в цикле, пока модель не скажет «всё, я готов отвечать».
+    </p>
+    <p class="intro" style="margin-top:-20px;">
+      Это <strong>и есть «агент»</strong>. Шесть шагов внизу — полный цикл. Жми «Дальше».
+    </p>
+
+    <div class="demo">
+      <div class="demo-head">
+        <span class="title"><span class="badge">DEMO 2</span>tool_use loop</span>
+        <span class="step-meter" id="m2-meter">Шаг 1 / 6</span>
+      </div>
+      <div class="demo-body">
+        <div class="code" id="m2-code"></div>
+        <div class="annotation" id="m2-annot"></div>
+        <div class="controls">
+          <button class="btn primary" id="m2-next">Дальше →</button>
+          <button class="btn" id="m2-prev">← Назад</button>
+          <button class="btn" id="m2-reset">Сбросить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="lbl">Что важно увидеть</span>
+      <strong>Тулы модели объявляются в самом запросе.</strong> Массив <code class="kbd">tools</code>
+      идёт рядом с <code class="kbd">messages</code> в <em>каждом</em> POST'е. Anthropic из этих
+      описаний собирает скрытый system-prompt — поэтому модель в принципе знает, что у неё
+      есть <code class="kbd">read_file</code>. Не пришлёшь тулы — модель не сможет их попросить.
+      <br><br>
+      То же про разговор: в каждом запросе ты шлёшь <strong>весь предыдущий разговор</strong>, включая
+      <span style="color:var(--assistant)">tool_use</span> от модели и
+      <span style="color:var(--tool)">tool_result</span> от тебя. Модель «помнит» свои прошлые действия
+      только потому, что ты сам ей их показываешь. Цикл заканчивается, когда модель возвращает
+      обычный текст вместо <code class="kbd">tool_use</code>.
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEAVES ============ -->
+<section class="leaves">
+  <div class="page">
+    <h2>Это всё. Остальное — листья.</h2>
+    <p class="intro">
+      После того как ты увидел эти два примитива, всё «продвинутое» становится переобозначениями
+      того же самого. Каждое модное слово ниже — это <strong>тул в цикле</strong>, иногда с
+      красивой обёрткой.
+    </p>
+
+    <div class="leaves-grid">
+      <div class="leaf">
+        <div class="leaf-name">subagent <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Тул, который внутри себя запускает <strong>ещё один</strong> tool_use loop с другим system prompt.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">memory <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Два тула: <code class="kbd">read_file(memory.md)</code> и <code class="kbd">write_file(memory.md, …)</code>. Всё.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">RAG <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Тул <code class="kbd">search(query)</code>, который зовёт векторную БД. Результат идёт обратно как tool_result.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">MCP <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Протокол, чтобы тулы жили в <strong>отдельном процессе</strong> и переиспользовались между агентами.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">skills <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Структурированный пресет: набор инструкций + список тулов, упакованный под имя. Всё та же петля.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">guardrails <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Проверки <strong>в твоём коде</strong> между tool_use и отправкой результата. Никакой магии модели тут нет.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">harness <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Вся обвязка вокруг петли: контекст, init-фаза, верификация, чистое состояние. Об этом — отдельный курс.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">Claude Code <span class="leaf-eq">≡</span></div>
+        <div class="leaf-def">Очень хорошо настроенный harness вокруг этой же петли + тулы для работы с файлами и шеллом.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HARNESS PROOF: 1.6 vs 98.4 ============ -->
+<section class="idea">
+  <div class="page">
+    <div class="section-num">// FACT-CHECK</div>
+    <h2>А сколько в самом Claude Code собственно «модели»?</h2>
+    <p class="intro">
+      Вопрос отрезвляющий — и важный, чтобы понимать пропорции. Свежий разбор архитектуры Claude Code
+      по реверс-инжинирингу исходников даёт точную оценку:
+    </p>
+
+    <div class="big-stat">
+      <div class="stat-item">
+        <div class="stat-num">1.6%</div>
+        <div class="stat-label">собственно AI decision logic</div>
+        <div class="stat-tag">~ ствол</div>
+      </div>
+      <div class="stat-item accent">
+        <div class="stat-num">98.4%</div>
+        <div class="stat-label">операционная обвязка</div>
+        <div class="stat-tag">~ листья</div>
+      </div>
+    </div>
+
+    <p class="intro" style="margin-top: 32px;">
+      То, что мы только что назвали <strong>двумя примитивами</strong>, в реальном продакшен-агенте — это
+      буквально полторы сотых от всего кода. Остальное — слои обвязки. Исследование называет шесть основных:
+    </p>
+
+    <div class="leaves-grid">
+      <div class="leaf">
+        <div class="leaf-name">permission system</div>
+        <div class="leaf-def"><strong>7 независимых слоёв безопасности</strong>: deny-first правила, ML-классификатор, шелл-песочница. Срабатывают <em>до</em> того, как тул что-то сделает.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">compaction pipeline</div>
+        <div class="leaf-def"><strong>5 шагов управления окном на 1M токенов</strong>: budget reduction → snipping → microcompaction → context collapse → auto-compaction. Без этого даже умная модель захлёбывается в собственной истории.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">extensibility</div>
+        <div class="leaf-def"><strong>4 механизма расширения</strong>: MCP-сервера, плагины, skills, hooks. Все приземляются ровно на тот же tool_use loop, что мы только что собрали.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">state &amp; persistence</div>
+        <div class="leaf-def">Append-only JSONL транскрипты, иерархия <code class="kbd">CLAUDE.md</code> с auto-memory, sidechain-файлы для субагентов. Это «память» агента — никакой векторной БД, просто файлы.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">tool pool</div>
+        <div class="leaf-def">До <strong>54 встроенных тулов</strong> + тулы из MCP, отфильтрованные через permission-систему. В нашем демо был один. Здесь их пятьдесят четыре.</div>
+      </div>
+      <div class="leaf">
+        <div class="leaf-name">subagent orchestration</div>
+        <div class="leaf-def">Изолированное делегирование: каждый субагент в своём транскрипте, наверх возвращает только саммари. Главный агент не видит грязный контекст подчинённых.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="lbl">Вывод исследования</span>
+      Авторы формулируют это прямо: <strong>продакшен-агенты выигрывают не «более умной моделью»,
+      а операционной обвязкой</strong>. Детерминированные слои безопасности, компакция контекста,
+      расширяемость — именно они дают умной модели свободу рассуждать без последствий. Поэтому и
+      стоит начинать со ствола: ты пишешь те самые 1.6%, чтобы понимать, как они стыкуются с 98.4%
+      обвязки в любом взрослом инструменте.
+      <br><br>
+      <span class="muted">Источник: arxiv 2604.14228v1, §3.1 «Where does reasoning live?» — см. блок «Источники» ниже.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FROM SCRATCH ============ -->
+<section class="scratch">
+  <div class="page">
+    <h2>Пиши сам, не читай.</h2>
+    <p class="intro">
+      Если ты дочитал до этого места — закрой страницу и <strong>напиши свой агент в 50 строк</strong>.
+      Один тул — <code class="kbd">read_file</code>. Один while-loop. Никаких SDK поверх Anthropic SDK.
+      Скелет ниже — буквальный, можно копировать.
+    </p>
+
+    <div class="demo">
+      <div class="demo-head">
+        <span class="title"><span class="badge">SKELETON</span>agent.ts — минимальный агент</span>
+      </div>
+      <div class="demo-body">
+        <div class="code"><span class="k">import</span> Anthropic <span class="k">from</span> <span class="s">"@anthropic-ai/sdk"</span>;
+<span class="k">import</span> { readFile } <span class="k">from</span> <span class="s">"node:fs/promises"</span>;
+
+<span class="k">const</span> client = <span class="k">new</span> Anthropic();
+<span class="k">const</span> messages: Anthropic.MessageParam[] = [];
+<span class="k">const</span> tools: Anthropic.Tool[] = [{
+  <span class="k">name</span>: <span class="s">"read_file"</span>,
+  <span class="k">description</span>: <span class="s">"Read a file from disk"</span>,
+  <span class="k">input_schema</span>: {
+    <span class="k">type</span>: <span class="s">"object"</span>,
+    <span class="k">properties</span>: { <span class="k">path</span>: { <span class="k">type</span>: <span class="s">"string"</span> } },
+    <span class="k">required</span>: [<span class="s">"path"</span>],
+  },
+}];
+
+<span class="c">// 1. Первая реплика пользователя</span>
+messages.push({ <span class="k">role</span>: <span class="s">"user"</span>, <span class="k">content</span>: <span class="s">"Что делает RANK в pipeline/lib/roles.ts?"</span> });
+
+<span class="c">// 2. Цикл. Это и есть «агент».</span>
+<span class="k">while</span> (<span class="k">true</span>) {
+  <span class="k">const</span> resp = <span class="k">await</span> client.messages.create({
+    <span class="k">model</span>: <span class="s">"claude-opus-4-7"</span>,
+    <span class="k">max_tokens</span>: <span class="n">2048</span>,
+    tools,
+    messages,
+  });
+  messages.push({ <span class="k">role</span>: <span class="s">"assistant"</span>, <span class="k">content</span>: resp.content });
+
+  <span class="k">if</span> (resp.stop_reason === <span class="s">"end_turn"</span>) {
+    <span class="k">const</span> text = resp.content.find((b) => b.type === <span class="s">"text"</span>);
+    <span class="k">if</span> (text?.type === <span class="s">"text"</span>) console.log(text.text);
+    <span class="k">break</span>;
+  }
+
+  <span class="c">// 3. Модель попросила тул. Исполняем сами и кормим обратно.</span>
+  <span class="k">const</span> toolResults: Anthropic.ToolResultBlockParam[] = [];
+  <span class="k">for</span> (<span class="k">const</span> block <span class="k">of</span> resp.content) {
+    <span class="k">if</span> (block.type === <span class="s">"tool_use"</span> && block.name === <span class="s">"read_file"</span>) {
+      <span class="k">const</span> { path } = block.input <span class="k">as</span> { path: <span class="k">string</span> };
+      <span class="k">const</span> content = <span class="k">await</span> readFile(path, <span class="s">"utf-8"</span>);
+      toolResults.push({ <span class="k">type</span>: <span class="s">"tool_result"</span>, <span class="k">tool_use_id</span>: block.id, content });
+    }
+  }
+  messages.push({ <span class="k">role</span>: <span class="s">"user"</span>, <span class="k">content</span>: toolResults });
+}</div>
+        <div class="annotation">
+          <span class="who-you">Твой код</span> делает три вещи: ведёт массив <code class="kbd">messages</code>,
+          вызывает API, исполняет <code class="kbd">tool_use</code> блоки. <span class="who-model">Модель</span> делает одну: возвращает
+          текст или просьбу о туле. Цикл — это и есть весь «агент».
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="lbl">Упражнение</span>
+      Запусти этот скрипт. Сломай его — добавь второй тул (<code class="kbd">list_dir</code>),
+      напиши агента, который сам ищет нужный файл по подстроке. Когда работает —
+      посмотри на свой <code class="kbd">.claude/agents/task-builder.md</code>. Ты увидишь,
+      что Claude Code — это <strong>тот же цикл</strong>, просто с десятками тулов и нормальным harness вокруг.
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEXT: SUBAGENT MENTOR PROMPT ============ -->
+<section class="scratch">
+  <div class="page">
+    <h2>Дальше — твой ход.</h2>
+    <p class="intro">
+      Когда закроешь эту страницу, <strong>не открывай следующую статью</strong>. Открой Claude
+      (или ChatGPT, любого помощника) и вставь промпт ниже. Это сократический наставник:
+      он не объясняет, а спрашивает — и не отпустит, пока ты сам не построишь свой первый агент.
+    </p>
+
+    <div class="prompt-block">
+<span class="label">Скопируй это в чат с моделью</span>
+Ты — Сократический наставник для студента курса RS · AI Systems.
+
+КОНТЕКСТ. Студент только что разобрал ствол агента: stateless Messages API + tool_use loop.
+Он понял теорию (или думает, что понял). Твоя задача — НЕ объяснять заново, а проверить
+действием. Пишет на TypeScript (RS School не учит Python).
+
+МАРШРУТ на 2–4 часа активной работы.
+
+ЭТАП 1 — минимальный агент.
+  Студент пишет 50 строк: один while-loop, один тул read_file, без SDK поверх Anthropic SDK.
+  Помогаешь, только если он застрял. Не пишешь за него код.
+  Готово, когда: его агент читает реальный файл с диска и пересказывает содержание.
+
+ЭТАП 2 — второй тул.
+  Добавляет list_dir или write_file. Цель — увидеть, как модель выбирает между тулами.
+  Готово, когда: модель сама решает, какой тул вызвать в какой момент.
+
+ЭТАП 3 — намеренная поломка.
+  Студент даёт модели два противоречивых тула или контекст, в котором цикл может стать
+  бесконечным. Цель — увидеть failure modes своими глазами.
+  Готово, когда: студент знает три способа, которыми реальный агент ломается, и три способа
+  им защититься (timeout, max_iterations, валидация input).
+
+ЭТАП 4 — чтение, ТОЛЬКО после кода.
+  Сейчас отправляй студента к материалам:
+  · Anthropic Tool Use docs (docs.claude.com/en/agents-and-tools/tool-use)
+  · alejandrobalderas/claude-code-from-source (GitHub) — реверс внутренностей
+  · arxiv 2604.14228v1 — академический разрез паттернов
+
+ПРАВИЛА.
+1. Никогда не пиши готовый код, пока студент не показал свою попытку.
+2. Если он застрял — задай вопрос, который сужает проблему. Не показывай решение.
+3. Если студент скатился в «объясни мне ещё раз» — верни его к коду
+   (что сейчас в его файле? какая строка не работает?).
+4. Если скажет «достаточно» — остановись.
+
+СТАРТОВЫЙ ВОПРОС (задай первым, до любых объяснений):
+«Открой пустой файл agent.ts. Скажи мне в трёх предложениях, что должно быть внутри
+while-loop, прежде чем мы начнём писать код.»
+    </div>
+
+    <div class="callout">
+      <span class="lbl">Почему так</span>
+      Если ты сейчас откроешь следующий блог-пост — ты <strong>отдал понимание</strong> очередной
+      статье. Если откроешь редактор и попробуешь сам — оно останется с тобой. Карпатый прав:
+      мышление можно делегировать, понимание — нет.
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="scratch" style="border-top: 1px solid var(--line);">
+  <div class="page">
+    <h2>Источники.</h2>
+    <p class="intro">
+      Порядок имеет значение. Сначала <strong>построил сам</strong> (этап 1–3 выше), только потом —
+      внешние материалы. Иначе они станут листьями без ствола.
+    </p>
+
+    <div class="sources-list">
+      <div class="source">
+        <div class="src-num">[ 01 ]</div>
+        <div class="src-body">
+          <a href="https://docs.claude.com/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">docs.claude.com — Tool use overview</a>
+          <span class="src-note">Первоисточник Anthropic. Самый свежий и авторитетный. Читай <strong>после</strong> того, как написал свой while-loop — иначе схемы не за что зацепить.</span>
+        </div>
+      </div>
+
+      <div class="source">
+        <div class="src-num">[ 02 ]</div>
+        <div class="src-body">
+          <a href="https://github.com/alejandrobalderas/claude-code-from-source" target="_blank" rel="noopener">github.com/alejandrobalderas/claude-code-from-source</a>
+          <span class="src-note">Реверс-инжиниринг внутренностей Claude Code. Полезно, чтобы увидеть, как двух-примитивный ствол вырастает в продакшен-инструмент. Это уже листья — крупные, но листья.</span>
+        </div>
+      </div>
+
+      <div class="source">
+        <div class="src-num">[ 03 ]</div>
+        <div class="src-body">
+          <a href="https://arxiv.org/html/2604.14228v1" target="_blank" rel="noopener">arxiv 2604.14228v1 — академическое исследование агентских паттернов</a>
+          <span class="src-note">Систематизация того, что мы здесь интуитивно потрогали. Имеет смысл после собственного опыта поломок (этап 3) — иначе классификация будет про абстрактных агентов, не про твоих.</span>
+        </div>
+      </div>
+
+      <div class="source">
+        <div class="src-num">[ 04 ]</div>
+        <div class="src-body">
+          <a href="https://karpathy.ai/zero-to-hero.html" target="_blank" rel="noopener">Karpathy — Neural Networks: Zero to Hero</a>
+          <span class="src-note">Не про агентов, про модели. Но это эталон жанра «build it from scratch» в нашей области. Если зашло наше демо — там тебе тоже зайдёт.</span>
+        </div>
+      </div>
+
+      <div class="source">
+        <div class="src-num">[ 05 ]</div>
+        <div class="src-body">
+          <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Anthropic — Building Effective Agents</a>
+          <span class="src-note">Концептуальная база: workflow vs agent, основные паттерны (routing, parallelization, evaluator-optimizer). 30 минут чтения. Это <em>не</em> листья — это карта местности на этаж выше нашего ствола.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="page">
+    Демо для курса <strong>RS · AI Systems Craftsmanship</strong> · 3 мая 2026<br>
+    <span class="muted">Метод: понимание не отдаётся (Карпатый) · семантическое дерево (Маск) · what I cannot create, I do not understand (Фейнман).</span><br><br>
+    <span class="muted">Если читаешь спустя пол года — вероятно, API уехало вперёд. Сходи в <a href="https://docs.claude.com" target="_blank" rel="noopener">docs.claude.com</a>, проверь имена полей.</span>
+  </div>
+</footer>
+
+<script>
+// ============ DEMO 1: stateless messages API ============
+(function() {
+  const turns = [
+    {
+      title: 'Ход 1 — пользователь спрашивает первый раз',
+      annot: '<span class="who-you">Твой код</span> отправляет на сервер <strong>массив из одного сообщения</strong>. Модель отвечает. Сервер про этот разговор тут же забывает.',
+      messages: [
+        { role: 'user', content: 'Привет! Что ты умеешь?' },
+        { role: 'assistant', content: 'Я ассистент Anthropic. Могу отвечать на вопросы, писать код, разбирать тексты.', isResponse: true },
+      ],
+    },
+    {
+      title: 'Ход 2 — пользователь задаёт следующий вопрос',
+      annot: 'Чтобы модель «помнила» прошлый ход, <span class="who-you">твой код</span> кладёт его в массив <strong>сам</strong> и шлёт всё целиком. Сервер не помнит ничего с прошлого раза.',
+      messages: [
+        { role: 'user', content: 'Привет! Что ты умеешь?' },
+        { role: 'assistant', content: 'Я ассистент Anthropic. Могу отвечать на вопросы, писать код, разбирать тексты.' },
+        { role: 'user', content: 'А ты помнишь, что я тебя только что спросил?', isNew: true },
+        { role: 'assistant', content: 'Да — ты спросил, что я умею. Я вижу это в истории сообщений, которую ты прислал.', isResponse: true, isNew: true },
+      ],
+    },
+    {
+      title: 'Ход 3 — что будет, если предыдущий ход НЕ положить в массив',
+      annot: '<span class="who-you">Твой код</span> «забыл» приложить прошлые реплики. С точки зрения модели это <strong>новый разговор с нуля</strong> — никакой памяти.',
+      messages: [
+        { role: 'user', content: 'А ты помнишь, что я тебя только что спросил?', isNew: true },
+        { role: 'assistant', content: 'Нет, это начало нашего разговора. У меня нет истории до этого сообщения.', isResponse: true, isNew: true },
+      ],
+    },
+  ];
+
+  let i = 0;
+  const codeEl = document.getElementById('m1-code');
+  const annotEl = document.getElementById('m1-annot');
+  const meterEl = document.getElementById('m1-meter');
+  const nextBtn = document.getElementById('m1-next');
+  const resetBtn = document.getElementById('m1-reset');
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function render() {
+    const t = turns[i];
+    meterEl.textContent = `Ход ${i+1} / ${turns.length}`;
+    nextBtn.disabled = i === turns.length - 1;
+
+    let html = '';
+    html += `<span class="c">// ${t.title}</span>\n\n`;
+    html += `<span class="c"># --- HTTP REQUEST ---</span>\n`;
+    html += `<span class="k">POST</span> https://api.anthropic.com/v1/messages\n`;
+    html += `<span class="k">Content-Type:</span> application/json\n\n`;
+    html += `{\n`;
+    html += `  <span class="k">"model"</span>: <span class="s">"claude-opus-4-7"</span>,\n`;
+    html += `  <span class="k">"messages"</span>: [\n`;
+
+    t.messages.filter(m => !m.isResponse).forEach((m, idx, arr) => {
+      const isLast = idx === arr.length - 1;
+      const newCls = m.isNew ? ' new' : '';
+      const roleCls = m.role === 'user' ? 'role-user' : 'role-asst';
+      html += `<span class="${newCls.trim()}">    { <span class="k">"role"</span>: <span class="${roleCls}">"${m.role}"</span>, <span class="k">"content"</span>: <span class="s">"${escapeHtml(m.content)}"</span> }${isLast ? '' : ','}</span>\n`;
+    });
+    html += `  ]\n`;
+    html += `}\n\n`;
+
+    html += `<span class="c"># --- HTTP RESPONSE ---</span>\n`;
+    const resp = t.messages.find(m => m.isResponse);
+    if (resp) {
+      html += `{\n`;
+      html += `  <span class="k">"role"</span>: <span class="role-asst">"assistant"</span>,\n`;
+      html += `  <span class="k">"content"</span>: <span class="s">"${escapeHtml(resp.content)}"</span>,\n`;
+      html += `  <span class="k">"stop_reason"</span>: <span class="s">"end_turn"</span>\n`;
+      html += `}`;
+    }
+
+    codeEl.innerHTML = html;
+    annotEl.innerHTML = t.annot;
+  }
+
+  nextBtn.addEventListener('click', () => { if (i < turns.length - 1) { i++; render(); }});
+  resetBtn.addEventListener('click', () => { i = 0; render(); });
+  render();
+})();
+
+// ============ DEMO 2: tool_use loop ============
+(function() {
+  const steps = [
+    {
+      title: 'Шаг 1 — собираешь запрос: разговор + список тулов',
+      annot: '<span class="who-you">Твой код</span> отправляет ОДИН POST-запрос с двумя массивами: <code>messages</code> (что сказали друг другу) и <code>tools</code> (что модель имеет право попросить). Anthropic из этих описаний собирает скрытый system-prompt — модель «узнаёт» о тулах ровно потому, что ты их прислал в этом массиве.',
+      blocks: [
+        { kind: 'comment', text: '// (a) разговор пока что только из реплики пользователя' },
+        { kind: 'comment', text: 'messages = [' },
+        { kind: 'msg', role: 'user', content: '"Прочти pipeline/lib/roles.ts и расскажи, что делает RANK"' },
+        { kind: 'comment', text: ']' },
+        { kind: 'comment', text: '' },
+        { kind: 'comment', text: '// (b) описание тулов, которые модель имеет право попросить' },
+        { kind: 'code', text: 'tools = [{' },
+        { kind: 'code', text: '  name: "read_file",' },
+        { kind: 'code', text: '  description: "Read a file from disk",' },
+        { kind: 'code', text: '  input_schema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] }' },
+        { kind: 'code', text: '}]' },
+        { kind: 'comment', text: '' },
+        { kind: 'comment', text: '// один HTTP-запрос несёт обе части сразу:' },
+        { kind: 'code', text: 'POST /v1/messages   { model, messages, tools }' },
+      ],
+    },
+    {
+      title: 'Шаг 2 — модель отвечает: "позови мне тул"',
+      annot: '<span class="who-model">Модель</span> вернула не текст, а структурированный <code>tool_use</code>. <code>stop_reason="tool_use"</code> — сигнал, что цикл должен крутиться дальше.',
+      blocks: [
+        { kind: 'comment', text: 'response from API:' },
+        { kind: 'msg', role: 'assistant', content: '[{ type: "tool_use", id: "toolu_01ABxYz", name: "read_file", input: { path: "pipeline/lib/roles.ts" } }]', isNew: true, structured: true },
+        { kind: 'comment', text: 'stop_reason: "tool_use"' },
+      ],
+    },
+    {
+      title: 'Шаг 3 — твой код исполняет тул',
+      annot: '<span class="who-you">Твой код</span> сам читает файл с диска. Anthropic тут не участвует — это обычный <code>fs.readFileSync</code>.',
+      blocks: [
+        { kind: 'code', text: 'const content = await fs.readFile("pipeline/lib/roles.ts", "utf-8");' },
+        { kind: 'comment', text: '// content = "export const RANK = ..."', isNew: true },
+      ],
+    },
+    {
+      title: 'Шаг 4 — кладёшь обратно в массив И tool_use, И tool_result',
+      annot: '<span class="who-you">Твой код</span> накапливает разговор: оригинальный вопрос, ответ модели с tool_use, и твой tool_result. Эти три блока теперь отправятся целиком.',
+      blocks: [
+        { kind: 'comment', text: 'messages = [' },
+        { kind: 'msg', role: 'user', content: '"Прочти pipeline/lib/roles.ts и расскажи, что делает RANK"' },
+        { kind: 'msg', role: 'assistant', content: '[tool_use: read_file({path: "pipeline/lib/roles.ts"})]', structured: true },
+        { kind: 'msg', role: 'tool', content: '[tool_result: toolu_01ABxYz → "export const RANK = ..."]', isNew: true, structured: true },
+        { kind: 'comment', text: ']' },
+      ],
+    },
+    {
+      title: 'Шаг 5 — второй вызов API: тот же tools, обновлённый messages',
+      annot: 'POST на тот же endpoint. <strong>Tools нужно прислать снова</strong> — сервер не помнит, какие ты регистрировал в шаге 1 (он stateless, помнишь?). Меняется только содержимое <code>messages</code>: туда добавились шаги 2-4. Это и есть «петля».',
+      blocks: [
+        { kind: 'code', text: 'const resp = await client.messages.create({' },
+        { kind: 'code', text: '  model:    "claude-opus-4-7",' },
+        { kind: 'code', text: '  tools:    tools,        // ← тот же массив тулов, что в шаге 1' },
+        { kind: 'code', text: '  messages: messages,     // ← теперь с tool_use и tool_result внутри' },
+        { kind: 'code', text: '});' },
+        { kind: 'comment', text: '' },
+        { kind: 'comment', text: '// Anthropic снова видит ВЕСЬ разговор и весь список тулов — он не помнит шаги 1-4 сам', isNew: true },
+      ],
+    },
+    {
+      title: 'Шаг 6 — модель отвечает текстом. Цикл закончился.',
+      annot: '<span class="who-model">Модель</span> вернула обычный <code>text</code> блок и <code>stop_reason="end_turn"</code>. Цикл выходит. Пользователю показывается финальный ответ.',
+      blocks: [
+        { kind: 'comment', text: 'response from API:' },
+        { kind: 'msg', role: 'assistant', content: '"RANK сортирует кандидатов по score и дедуплицирует через featured.ts. Используется в generate-section.ts."', isNew: true },
+        { kind: 'comment', text: 'stop_reason: "end_turn"  ← выходим из while' },
+      ],
+    },
+  ];
+
+  let i = 0;
+  const codeEl = document.getElementById('m2-code');
+  const annotEl = document.getElementById('m2-annot');
+  const meterEl = document.getElementById('m2-meter');
+  const nextBtn = document.getElementById('m2-next');
+  const prevBtn = document.getElementById('m2-prev');
+  const resetBtn = document.getElementById('m2-reset');
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderBlock(b) {
+    const newCls = b.isNew ? ' new' : '';
+    if (b.kind === 'comment') {
+      return `<span class="c${newCls}">${escapeHtml(b.text)}</span>`;
+    }
+    if (b.kind === 'code') {
+      return `<span class="${newCls.trim()}">${escapeHtml(b.text)}</span>`;
+    }
+    if (b.kind === 'msg') {
+      const roleCls = b.role === 'user' ? 'role-user' : (b.role === 'assistant' ? 'role-asst' : 'role-tool');
+      const roleLabel = b.role === 'tool' ? 'user (tool_result)' : b.role;
+      return `<span class="${newCls.trim()}">  { <span class="k">"role"</span>: <span class="${roleCls}">"${roleLabel}"</span>, <span class="k">"content"</span>: <span class="s">${escapeHtml(b.content)}</span> },</span>`;
+    }
+    return '';
+  }
+
+  function render() {
+    const s = steps[i];
+    meterEl.textContent = `Шаг ${i+1} / ${steps.length}`;
+    nextBtn.disabled = i === steps.length - 1;
+    prevBtn.disabled = i === 0;
+
+    let html = `<span class="c">// ${s.title}</span>\n\n`;
+    html += s.blocks.map(renderBlock).join('\n');
+    codeEl.innerHTML = html;
+    annotEl.innerHTML = s.annot;
+  }
+
+  nextBtn.addEventListener('click', () => { if (i < steps.length - 1) { i++; render(); }});
+  prevBtn.addEventListener('click', () => { if (i > 0) { i--; render(); }});
+  resetBtn.addEventListener('click', () => { i = 0; render(); });
+  render();
+})();
+</script>
+
+</body>
+</html>

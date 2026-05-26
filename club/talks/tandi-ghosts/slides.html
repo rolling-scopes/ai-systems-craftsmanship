@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tandi: рой призванных духов · RS · AI Systems</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0a0a0b;
+  --bg-card: #14141a;
+  --line: rgba(255,255,255,.08);
+  --text: #ececf1;
+  --text-dim: #9ca0ab;
+  --text-faint: #6b6f7a;
+  --accent: #c8a45c;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  /* Reveal 5 own CSS variables — must override or it falls back to white */
+  --r-background-color: #0a0a0b;
+  --r-main-color: #ececf1;
+  --r-heading-color: #ececf1;
+  --r-link-color: #c8a45c;
+  --r-link-color-hover: #d8b46c;
+  --r-selection-background-color: #c8a45c;
+  --r-selection-color: #0a0a0b;
+}
+
+html, body,
+html.reveal-viewport, body.reveal-viewport {
+  background-color: #0a0a0b !important;
+}
+.reveal-viewport { background-color: #0a0a0b; }
+.reveal { background-color: #0a0a0b; }
+.reveal .slides { background-color: transparent; }
+
+.reveal {
+  font-family: var(--sans);
+  color: var(--text);
+  font-weight: 300;
+  font-size: 30px;
+  letter-spacing: -0.005em;
+}
+
+.reveal .slides {
+  text-align: left;
+}
+
+.reveal section { padding: 0 80px; }
+
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 0.4em;
+}
+
+.reveal em {
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.reveal strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.reveal a { color: var(--accent); }
+
+.reveal blockquote {
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-style: normal;
+  width: 100%;
+}
+
+.reveal ul, .reveal ol { display: block; }
+.reveal ul li, .reveal ol li { margin: 0.6em 0; }
+
+/* ============ shared chrome ============ */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.5em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 1.4em;
+}
+
+.slide-title .authors {
+  margin-top: 1.8em;
+  padding-top: 0.75em;
+  border-top: 1px solid var(--accent);
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.55em;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  font-weight: 500;
+}
+.slide-title .authors .sep {
+  color: var(--accent);
+  margin: 0 0.4em;
+  font-weight: 400;
+}
+
+.muted { color: var(--text-faint); }
+.dim   { color: var(--text-dim); }
+
+/* ============ Slide 1: Title ============ */
+.slide-title h1 {
+  font-size: 2.4em;
+  line-height: 1.02;
+  margin-bottom: 0.5em;
+}
+
+.slide-title .subtitle {
+  font-family: var(--serif);
+  font-size: 0.95em;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--text-dim);
+  max-width: 22em;
+  line-height: 1.4;
+}
+
+/* ============ Slide 2: Домен задачи ============ */
+.slide-domain h2 {
+  font-size: 1.65em;
+  margin-bottom: 1em;
+  line-height: 1.05;
+}
+
+.domain-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 38em;
+}
+.domain-bullets li {
+  position: relative;
+  padding: 0.65em 0 0.65em 1.7em;
+  font-family: var(--sans);
+  font-size: 0.78em;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+.domain-bullets li + li { border-top: 1px solid var(--line); }
+.domain-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.15em;
+  width: 0.9em;
+  height: 1px;
+  background: var(--accent);
+}
+.domain-bullets li strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ============ Section divider ============ */
+.slide-section .section-num {
+  font-family: var(--mono);
+  font-size: 0.5em;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 1.6em;
+}
+.slide-section h1 {
+  font-family: var(--serif);
+  font-size: 4em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin: 0 0 0.35em;
+  color: var(--text);
+}
+.slide-section h1 em {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 400;
+}
+.slide-section .section-sub {
+  font-family: var(--mono);
+  font-size: 0.6em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  font-weight: 500;
+}
+
+/* ============ Slide: что такое буткемп ============ */
+.slide-bootcamp h2 {
+  font-size: 1.55em;
+  margin-bottom: 0.8em;
+  line-height: 1.05;
+}
+.bootcamp-frame {
+  font-family: var(--serif);
+  font-size: 0.78em;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--text-dim);
+  max-width: 32em;
+  margin: 0 0 1.5em 0;
+}
+.bootcamp-frame strong {
+  color: var(--text);
+  font-weight: 500;
+  font-style: normal;
+}
+
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2em 1.4em;
+}
+.player {
+  border-top: 2px solid var(--accent);
+  padding-top: 0.7em;
+}
+.player-role {
+  font-family: var(--mono);
+  font-size: 0.48em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 0.5em;
+}
+.player-job {
+  font-family: var(--serif);
+  font-size: 0.66em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+/* ============ Slide: дневник — компактный 2-кол ============ */
+.slide-diary h2 {
+  font-size: 1.5em;
+  margin-bottom: 0.85em;
+  line-height: 1.05;
+}
+
+.diary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em 2.4em;
+}
+
+.diary-col-label {
+  font-family: var(--mono);
+  font-size: 0.42em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 0.4em;
+  border-top: 2px solid var(--accent);
+  padding-top: 0.5em;
+}
+
+.diary-compact {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.diary-compact li {
+  padding: 0.45em 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 0.5em;
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.diary-compact li:last-child { border-bottom: 1px solid var(--line); }
+.diary-compact li strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.diary-compact li .name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.18em;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.diary-compact li .name::after {
+  content: ' · ';
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* ============ Slide 3: RS Tandem — stat block ============ */
+.slide-stats h2 {
+  font-size: 1.55em;
+  line-height: 1.05;
+  margin-bottom: 1.1em;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0.9em 0;
+  margin-bottom: 1.4em;
+  background: rgba(20,20,26,.4);
+}
+.stat-grid .stat {
+  text-align: center;
+  padding: 0.5em 0.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  align-items: center;
+  justify-content: center;
+}
+.stat-grid .stat + .stat { border-left: 1px solid var(--line); }
+.stat-num {
+  font-family: var(--serif);
+  font-size: 3.6em;
+  font-weight: 600;
+  line-height: 0.95;
+  color: var(--accent);
+  letter-spacing: -0.025em;
+}
+.stat-lbl {
+  font-family: var(--mono);
+  font-size: 0.46em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.slide-stats .stats-note {
+  font-family: var(--serif);
+  font-size: 0.78em;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-dim);
+  line-height: 1.5;
+  max-width: 28em;
+  margin: 0;
+}
+
+/* ============ Slide 3: Tandi tasks — when/what list ============ */
+.slide-tasks h2 {
+  font-size: 1.55em;
+  margin-bottom: 1em;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.task-list li {
+  display: grid;
+  grid-template-columns: 11.5em 1fr;
+  gap: 1.4em;
+  align-items: baseline;
+  padding: 0.85em 0;
+  border-top: 1px solid var(--line);
+}
+.task-list li:last-child { border-bottom: 1px solid var(--line); }
+
+.task-when {
+  font-family: var(--mono);
+  font-size: 0.5em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+  padding-top: 0.35em;
+}
+.task-what {
+  font-family: var(--serif);
+  font-size: 0.78em;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.task-what strong {
+  display: block;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 0.25em;
+  font-style: normal;
+}
+
+/* ============ Slide 4 (was 2): Big quote ============ */
+.slide-quote blockquote p {
+  font-family: var(--serif);
+  font-size: 2em;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.15em 0;
+  max-width: 18em;
+}
+
+.slide-quote blockquote p.dim-line {
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(200,164,92,.55);
+}
+
+.slide-quote blockquote p.quote-soft {
+  color: var(--text-faint);
+}
+
+.slide-quote cite {
+  display: block;
+  margin-top: 1.6em;
+  font-family: var(--mono);
+  font-size: 0.55em;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.slide-quote cite .src {
+  display: block;
+  color: var(--text-faint);
+  margin-top: 0.3em;
+}
+
+/* ============ Slide 3: What is a ghost ============ */
+.slide-explain h2 {
+  font-size: 1.6em;
+  margin-bottom: 1em;
+}
+
+.slide-explain ul {
+  list-style: none;
+  padding: 0;
+  font-size: 0.95em;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.slide-explain ul li {
+  display: grid;
+  grid-template-columns: 2.4em 1fr;
+  gap: 0.6em;
+  align-items: baseline;
+  margin: 0.7em 0;
+  padding: 0.4em 0;
+  border-top: 1px solid var(--line);
+}
+
+.slide-explain ul li:last-child { border-bottom: 1px solid var(--line); }
+
+.slide-explain ul li::before {
+  content: counter(li-counter, decimal-leading-zero);
+  counter-increment: li-counter;
+  font-family: var(--mono);
+  font-size: 0.55em;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font-style: normal;
+}
+
+.slide-explain ul {
+  counter-reset: li-counter;
+}
+
+.slide-explain .footer-note {
+  margin-top: 1.8em;
+  font-family: var(--mono);
+  font-size: 0.55em;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.slide-explain .footer-note strong {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* fragments — fade only */
+.reveal .fragment.fade-in-then-out { opacity: 0; }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ============ SLIDE 1: TITLE ============ -->
+    <section class="slide-title">
+      <div class="eyebrow">Клуб AI Systems Craftsmanship · 7 мая 2026</div>
+      <h1>Tandi:<br><em>рой призванных духов.</em></h1>
+      <p class="subtitle">
+        AI-агент-ассистент в edTech.<br>
+        AI-журналист.
+      </p>
+      <div class="authors">
+        Дмитрий Воробей <span class="sep">·</span> Андрей Пальчис
+      </div>
+    </section>
+
+    <!-- ============ SECTION 01 DIVIDER ============ -->
+    <section class="slide-section">
+      <div class="section-num">01 / 04</div>
+      <h1>Домен задачи.</h1>
+      <div class="section-sub">Ed Tech</div>
+    </section>
+
+    <!-- ============ SLIDE: ЧТО ТАКОЕ БУТКЕМП ============ -->
+    <section class="slide-bootcamp">
+      <div class="eyebrow">Что такое буткемп</div>
+      <h2>Командное обучение программированию.</h2>
+
+      <p class="bootcamp-frame">
+        Bootcamp — формат интенсивного обучения программированию через работу
+        в команде над <strong>реальным проектом</strong>. Несколько недель практики,
+        регулярная обратная связь от менторов, публичная защита перед жюри.
+      </p>
+
+      <div class="players-grid">
+        <div class="player">
+          <div class="player-role">Координатор</div>
+          <div class="player-job">Держит программу в целом, отвечает за результат.</div>
+        </div>
+        <div class="player">
+          <div class="player-role">Менторы</div>
+          <div class="player-job">Сопровождают команды, отвечают на вопросы.</div>
+        </div>
+        <div class="player">
+          <div class="player-role">Жюри</div>
+          <div class="player-job">Принимают защиты, ставят оценки.</div>
+        </div>
+        <div class="player">
+          <div class="player-role">Студенты</div>
+          <div class="player-job">Делают проект, ведут дневники, учатся.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE: КАК МЫ ЭТО ДЕЛАЕМ ============ -->
+    <section class="slide-domain">
+      <div class="eyebrow">Как мы это делаем</div>
+      <h2>Шесть недель. <em>Реальный проект.</em></h2>
+
+      <ul class="domain-bullets">
+        <li>Команды по <strong>3+ человека</strong> делают общий проект — в нашем случае <strong>приложение для подготовки к собеседованию</strong>.</li>
+        <li>Каждую неделю команда получает свой <strong>challenge</strong>: настроить CI/CD, покрыть тестами, продумать обработку ошибок.</li>
+        <li>Через <strong>шесть недель разработки</strong> — серия презентаций результатов.</li>
+        <li>Каждый участник ведёт <strong>дневник разработки</strong>.</li>
+      </ul>
+    </section>
+
+    <!-- ============ SLIDE 3: KARPATHY — UNDERSTANDING ============ -->
+    <section class="slide-quote">
+      <div class="eyebrow">// Что нельзя делегировать</div>
+      <blockquote>
+        <p class="quote-soft">You can outsource your thinking,</p>
+        <p>but you can't outsource your <em>understanding.</em></p>
+      </blockquote>
+      <cite>
+        Andrej Karpathy
+        <span class="src">«From Vibe Coding to Agentic Engineering» · 2026</span>
+      </cite>
+    </section>
+
+    <!-- ============ SLIDE: ДНЕВНИК — ЗАЧЕМ ============ -->
+    <section class="slide-diary">
+      <div class="eyebrow">Дневник — зачем</div>
+      <h2>Это <em>не наша выдумка.</em></h2>
+
+      <div class="diary-grid">
+        <div>
+          <div class="diary-col-label">Легенды информатики</div>
+          <ul class="diary-compact">
+            <li><span class="name">Грейс Хоппер</span>реальный мотылёк, вклеенный в её логбук — <strong>первый «баг» в истории</strong>.</li>
+            <li><span class="name">Ада Лавлейс</span>комментарии к машине Бэббиджа — <strong>первый дневник разработки алгоритма</strong>.</li>
+            <li><span class="name">Алан Тьюринг</span>рукописные блокноты Bletchley Park — вся работа над взломом «Энигмы».</li>
+            <li><span class="name">Эдсгер Дейкстра</span>серия EWD — <strong>1318 пронумерованных рукописных заметок</strong>, рассылаемых коллегам.</li>
+            <li><span class="name">Дональд Кнут</span>TAOCP — фактически дневник идей длиной в полвека.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="diary-col-label">Классики инженерии и науки</div>
+          <ul class="diary-compact">
+            <li><span class="name">Леонардо да Винчи</span><strong>7000+ страниц</strong> в кодексах — чертежи, рецепты, наблюдения.</li>
+            <li><span class="name">Майкл Фарадей</span>нумеровал каждый эксперимент — последняя запись имела номер <strong>16 041</strong>.</li>
+            <li><span class="name">Томас Эдисон</span><strong>3500+ записных книжек</strong> — каждый шаг, даже провальный.</li>
+            <li><span class="name">Никола Тесла</span>журнал из лаборатории <strong>Колорадо-Спрингс</strong> — конфигурации и чертежи день за днём.</li>
+            <li><span class="name">Ричард Фейнман</span>лекции и заметки — главное «не дурачить самого себя».</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 4: RS TANDEM ============ -->
+    <section class="slide-stats">
+      <div class="eyebrow">RS · Tandem · что и зачем</div>
+      <h2>Команда. Проект.<br><em>Семь недель.</em></h2>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-num">37</div>
+          <div class="stat-lbl">команд</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">147</div>
+          <div class="stat-lbl">студентов</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">~7</div>
+          <div class="stat-lbl">недель</div>
+        </div>
+      </div>
+      <p class="stats-note">
+        Команда из 3–5 человек собирается вокруг реального проекта.
+        Учимся тому, что не выучить в одиночку: code&nbsp;review, конфликты
+        в pull&nbsp;requests, миграции, дедлайны, ретро.
+      </p>
+    </section>
+
+    <!-- ============ SLIDE 3: TANDI TASKS ============ -->
+    <section class="slide-tasks">
+      <div class="eyebrow">Что делает Tandi сейчас</div>
+      <h2>Три задачи. <em>На потоке.</em></h2>
+      <ul class="task-list">
+        <li class="fragment">
+          <div class="task-when">каждую неделю</div>
+          <div class="task-what">
+            <strong>Выпускает Issue с разбором всех 37 команд.</strong>
+            Куда копают, что получается, где буксуют, кто молодец.
+          </div>
+        </li>
+        <li class="fragment">
+          <div class="task-when">постоянно</div>
+          <div class="task-what">
+            <strong>Отвечает на вопросы студентов в GitHub issues.</strong>
+            Ходит в данные, проверяет, фиксит, деплоит, потом отвечает.
+          </div>
+        </li>
+        <li class="fragment">
+          <div class="task-when">перед защитой</div>
+          <div class="task-what">
+            <strong>Готовит индивидуальные вопросы каждому студенту.</strong>
+            На основе их собственного кода и дневников за всю программу.
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============ SLIDE 4: KARPATHY QUOTE ============ -->
+    <section class="slide-quote">
+      <div class="eyebrow">// Перенастроим оптику</div>
+      <blockquote>
+        <p class="dim-line">We're not building animals.</p>
+        <p>We're building <em>ghosts.</em></p>
+      </blockquote>
+      <cite>
+        Andrej Karpathy
+        <span class="src">«From Vibe Coding to Agentic Engineering» · 2026</span>
+      </cite>
+    </section>
+
+    <!-- ============ SLIDE 3: WHAT IS A GHOST ============ -->
+    <section class="slide-explain">
+      <div class="eyebrow">Дух — это что</div>
+      <h2>Не животное. <em>Что-то другое.</em></h2>
+      <ul>
+        <li class="fragment">Соткан из миллиардов человеческих текстов: книги, код, переписки, википедия, форумы.</li>
+        <li class="fragment">Не вырос через тело, эволюцию, сенсорный опыт. Кожи нет, есть текст.</li>
+        <li class="fragment">Имитирует людей — потому что <em>обучался на людях</em>. Это другой вид интеллекта.</li>
+      </ul>
+      <div class="footer-note fragment">
+        Раньше я говорил <strong>«магическое существо»</strong>. Карпатый дал этому ощущению точное слово — <strong>дух</strong>. Дальше пользуемся обоими.
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    transition: 'fade',
+    transitionSpeed: 'default',
+    backgroundTransition: 'fade',
+    controls: true,
+    progress: true,
+    slideNumber: 'c/t',
+    width: 1280,
+    height: 800,
+    margin: 0.06,
+    minScale: 0.4,
+    maxScale: 1.6,
+  });
+</script>
+
+</body>
+</html>
